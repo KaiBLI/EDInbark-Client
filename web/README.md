@@ -18,7 +18,32 @@ no server URL. Open it on a phone with the "Network" address Vite prints.
 npm run build        # type check + production build into dist/
 ```
 
-## Hosting
+## Hosting on a Debian box (HTTP + HTTPS)
+
+[deploy/install-debian.sh](deploy/install-debian.sh) builds the app and serves it with
+Caddy on HTTP (8080) and HTTPS (8443). The same Caddy forwards `/ensembles` and `/api` to
+the EDInbark services, so the app works with an empty server URL:
+
+```shell
+git clone https://github.com/KaiBLI/EDInbark-Client.git
+cd EDInbark-Client
+web/deploy/install-debian.sh
+```
+
+- Run it as a normal user with sudo rights. It installs `caddy`, `rsync`, and
+  `nodejs`/`npm` if neither npm nor bun is present (Debian 12+). Run it again after
+  `git pull` to update.
+- By default the EDInbark ensemble directory (`127.0.0.1:9001`) and stream server
+  (`127.0.0.1:9002`) are expected on the **same box**. For another box, set
+  `DIRECTORY_URL` / `STREAM_URL`, and start those services with `--host 0.0.0.0`.
+- Other ports: `HTTP_PORT=80 HTTPS_PORT=443 web/deploy/install-debian.sh`. Don't use
+  ports the EDInbark web UI already uses (80/443 or 3001/3443).
+- HTTPS uses Caddy's local CA. Each phone installs it once from
+  `http://<box>:8080/edinbark-ca.crt`; the script prints the steps. Installing the app
+  on the home screen (PWA) needs HTTPS.
+- It replaces `/etc/caddy/Caddyfile`, keeping a backup.
+
+## Hosting elsewhere
 
 `dist/` is static. Either:
 
