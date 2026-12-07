@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- radio waves, inside the adaptive icon's 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M54,49a5,5 0,1 0,0.01 0z" />
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M45,43a15,15 0,0 0,0 22M63,43a15,15 0,0 1,0 22M38,36a25,25 0,0 0,0 36M70,36a25,25 0,0 1,0 36" />
+</vector>

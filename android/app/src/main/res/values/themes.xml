@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the UI is Compose: this theme only covers the window until it is drawn -->
+    <style name="Theme.EDInbark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+
+    <color name="background">#0F172A</color>
+    <color name="ic_launcher_background">#0F172A</color>
+</resources>

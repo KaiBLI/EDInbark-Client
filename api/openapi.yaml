@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: EDInbark server API (client view)
+  version: "1"
+  license:
+    name: MIT
+  description: |
+    The endpoints of an EDInbark server used by the clients in this repository.
+
+    Base URL: the EDInbark web UI (e.g. `https://10.3.70.181:3443`). Its dev server proxies
+    `/ensembles` to the ensemble directory and `/api` to the stream server. Either service
+    can also be reached directly (directory: port 9001, stream server: port 9002).
+
+    `host` / `port` identify an EDI source, as listed by `/ensembles`.
+    `sid` is a service ID, decimal (`19919`) or hex with prefix (`0x4DCF`).
+
+servers:
+  - url: "{base}"
+    variables:
+      base:
+        default: http://localhost:3001
+
+paths:
+  /ensembles:
+    get:
+      summary: All ensembles found by the ensemble directory
+      operationId: listEnsembles
+      responses:
+        "200":
+          description: Ensembles, with the EDI source they come from
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DirectoryEnsemble"
+
+  /api/v1/health:
+    get:
+      summary: Stream server health check
+      operationId: health
+      responses:
+        "200":
+          description: "`ok`"
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/v1/sources/{host}/{port}/ensemble:
+    get:
+      summary: Current ensemble of an EDI source
+      description: Waits up to 10 s for a newly connected source.
+      operationId: getEnsemble
+      parameters:
+        - $ref: "#/components/parameters/host"
+        - $ref: "#/components/parameters/port"
+      responses:
+        "200":
+          description: The ensemble
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ensemble"
+        "403":
+          $ref: "#/components/responses/Error"
+        "504":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/sources/{host}/{port}/events:
+    get:
+      summary: Live events of a source (DL / SLS of all services)
+      operationId: sourceEvents
+      parameters:
+        - $ref: "#/components/parameters/host"
+        - $ref: "#/components/parameters/port"
+      responses:
+        "200":
+          $ref: "#/components/responses/Events"
+        "403":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/sources/{host}/{port}/services/{sid}/events:
+    get:
+      summary: Live events of a service
+      description: Like the source events, with `dl` / `sls` of this service only.
+      operationId: serviceEvents
+      parameters:
+        - $ref: "#/components/parameters/host"
+        - $ref: "#/components/parameters/port"
+        - $ref: "#/components/parameters/sid"
+      responses:
+        "200":
+          $ref: "#/components/responses/Events"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/sources/{host}/{port}/services/{sid}/stream.aac:
+    get:
+      summary: Live audio of a service
+      description: |
+        Endless AAC-LC stream (ADTS framing, 48 kHz stereo), re-encoded on the server.
+        Starts on a frame boundary. Plays in AVPlayer, ExoPlayer / Media3 and HTML `<audio>`.
+      operationId: serviceStream
+      parameters:
+        - $ref: "#/components/parameters/host"
+        - $ref: "#/components/parameters/port"
+        - $ref: "#/components/parameters/sid"
+      responses:
+        "200":
+          description: Audio stream
+          content:
+            audio/aac:
+              schema:
+                type: string
+                format: binary
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /api/v1/sources/{host}/{port}/services/{sid}/sls:
+    get:
+      summary: Latest slideshow image of a service
+      description: The `ETag` is the image's MD5, as in the `sls` event.
+      operationId: serviceSlide
+      parameters:
+        - $ref: "#/components/parameters/host"
+        - $ref: "#/components/parameters/port"
+        - $ref: "#/components/parameters/sid"
+      responses:
+        "200":
+          description: Image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/Error"
+
+components:
+  parameters:
+    host:
+      name: host
+      in: path
+      required: true
+      schema:
+        type: string
+      example: edi-ch.digris.net
+    port:
+      name: port
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 65535
+      example: 8855
+    sid:
+      name: sid
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^(0[xX][0-9a-fA-F]{1,4}|[0-9]{1,5})$"
+      example: "0x4DCF"
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: string
+    Events:
+      description: |
+        Server-sent events (`text/event-stream`). The current state is sent on connect,
+        then updates. Event names and their JSON `data`:
+
+        | event | data |
+        |---|---|
+        | `status` | `Status` |
+        | `ensemble` | `Ensemble` |
+        | `dl` | `DynamicLabel` |
+        | `sls` | `Slide`: fetch the image from `.../sls` |
+        | `stats` | `Stats`, every second |
+
+        Unknown events must be ignored: new ones may be added within v1.
+      content:
+        text/event-stream:
+          schema:
+            type: string
+
+  schemas:
+    DirectoryEnsemble:
+      allOf:
+        - type: object
+          required: [host, port]
+          properties:
+            host:
+              type: string
+            port:
+              type: integer
+        - $ref: "#/components/schemas/Ensemble"
+
+    Ensemble:
+      type: object
+      properties:
+        eid:
+          type: [integer, "null"]
+        al_flag:
+          type: [boolean, "null"]
+        label:
+          type: [string, "null"]
+        short_label:
+          type: [string, "null"]
+        complete:
+          type: boolean
+          description: Ensemble and all service labels received
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/Service"
+        subchannels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subchannel"
+
+    Service:
+      type: object
+      required: [sid]
+      properties:
+        sid:
+          type: integer
+        label:
+          type: [string, "null"]
+        short_label:
+          type: [string, "null"]
+        components:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceComponent"
+
+    ServiceComponent:
+      type: object
+      properties:
+        scid:
+          type: integer
+        subchannel_id:
+          type: [integer, "null"]
+          description: Matches `scid` of `dl` / `sls` events
+        language:
+          type: [string, "null"]
+        user_apps:
+          type: array
+          items:
+            type: string
+          example: [SLS]
+        audio_codec:
+          type: [string, "null"]
+          enum: [aac, mp2, null]
+          description: "`null` for non-audio components"
+        audio_format:
+          oneOf:
+            - $ref: "#/components/schemas/AudioFormat"
+            - type: "null"
+
+    AudioFormat:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [aac, mp2]
+        codec:
+          type: string
+          example: HE-AAC-v2
+        samplerate:
+          type: integer
+          description: kHz
+        bitrate:
+          type: integer
+          description: kbit/s
+        channels:
+          type: integer
+        sbr:
+          type: boolean
+        ps:
+          type: boolean
+
+    Subchannel:
+      type: object
+      properties:
+        id:
+          type: integer
+        start:
+          type: [integer, "null"]
+        size:
+          type: [integer, "null"]
+        pl:
+          type: [string, "null"]
+        bitrate:
+          type: [integer, "null"]
+
+    Status:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [connecting, connected, disconnected]
+        reason:
+          type: string
+          description: Only for `disconnected`
+
+    DynamicLabel:
+      type: object
+      required: [scid, label]
+      properties:
+        scid:
+          type: integer
+        label:
+          type: string
+        dl_plus:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                example: ITEM_TITLE
+              value:
+                type: string
+
+    Slide:
+      type: object
+      required: [scid, mimetype, md5]
+      properties:
+        scid:
+          type: integer
+        mimetype:
+          type: string
+        md5:
+          type: string
+        len:
+          type: integer
+
+    Stats:
+      type: object
+      description: Reception statistics. Clients should treat unknown fields as optional.
+      properties:
+        edi:
+          type: object
+          additionalProperties: true
+        subchannels:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
