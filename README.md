@@ -48,3 +48,6 @@ on every push; iOS builds on a macOS runner.
 - Plain HTTP works on a LAN. iOS and Android apps allow it, browsers only for a web
   client that is itself served over HTTP. For use away from home, reach the server
   over a VPN (e.g. Tailscale or WireGuard) rather than exposing it.
+
+## AI Disclosure
+AI was used for this. Don't @ me over it. I made this for my own personal use and I don't believe in gatekeeping or vaulting stuff. So it's up here. Use it or don't, I really don't give a damn. This is distributed under the MIT license to be compatible with Apple iOS App Store Terms. My hairbrained scheme was to get a CarPlay app to provide a DAB-like interface for my US vehicle using real ensembles. I am not a coder, no one would code this, I don't intend or want to make money from this, I do not claim to be something that I am not. While this is under the MIT license and you are free to use this in any way the license permits, however, I ask with absolutely no force of anything to not use this to contaminate existing FOSS projects. I have not reviewed this code, I have no idea what I am doing. It's provided without warranty, and I cannot warrant for the code's quality, if any. Use it at your own risk. 
