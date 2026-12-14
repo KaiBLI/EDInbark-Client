@@ -70,7 +70,7 @@ button:disabled {
   gap: 4px;
 }
 
-/* custom logo (settings), centred above the title row */
+/* logo from the server (LOGO_DIR), centred above the title row */
 .brand {
   display: flex;
   justify-content: center;
@@ -414,50 +414,6 @@ button:disabled {
   justify-content: flex-end;
   align-items: center;
   gap: 16px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.field-label {
-  font-weight: 600;
-}
-
-.logo-preview {
-  display: grid;
-  place-items: center;
-  min-height: 72px;
-  padding: 8px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.logo-preview img {
-  max-width: 100%;
-  max-height: 56px;
-  object-fit: contain;
-}
-
-.logo-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.hint.error {
-  color: var(--error);
-}
-
-.secondary {
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font-weight: 600;
 }
 
 .primary {

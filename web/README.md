@@ -84,8 +84,8 @@ after the page is reloaded.
 sudo install -D -m 644 my-logo.png /etc/edinbark-client/logo.png
 ```
 
-A logo uploaded in the app's settings (⚙) replaces it on that device only. A different
-folder: `LOGO_DIR`, then run the deploy script again or restart the service.
+To use a different folder, set `LOGO_DIR`, then run the deploy script again or restart
+the service.
 
 ## Hosting elsewhere
 
