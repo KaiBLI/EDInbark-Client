@@ -73,6 +73,20 @@ journalctl -u edinbark-client -f
   so phones trust it again from `http://<box>:8080/edinbark-ca.crt`.
 - All settings are listed at the top of the script.
 
+### Logo
+
+To show a logo at the top of the page on all devices, put it on the box as
+`/etc/edinbark-client/logo.png` (or `.svg`, `.webp`, `.jpg`, `.jpeg`). Both Caddy setups
+serve it at `/logo`. You can replace it at any time without a restart; phones show it
+after the page is reloaded.
+
+```shell
+sudo install -D -m 644 my-logo.png /etc/edinbark-client/logo.png
+```
+
+A logo uploaded in the app's settings (⚙) replaces it on that device only. A different
+folder: `LOGO_DIR`, then run the deploy script again or restart the service.
+
 ## Hosting elsewhere
 
 `dist/` is static. Either:

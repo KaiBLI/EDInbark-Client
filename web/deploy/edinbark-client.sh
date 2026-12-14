@@ -17,6 +17,8 @@
 #   DIRECTORY_URL   ensemble directory, default http://127.0.0.1:9001
 #   EXTRA_HOSTS     more names for the certificate, space separated (e.g. "radio.lan")
 #   WEB_ROOT        built web client, default /var/www/edinbark-client
+#   LOGO_DIR        logo for all devices: logo.svg/.png/.webp/.jpg/.jpeg in this
+#                   folder, default /etc/edinbark-client
 #   STATE_DIR       Caddy's data (local CA, certificates). Default: systemd's
 #                   StateDirectory, else ~/.local/share/edinbark-client
 #   STREAM_SERVER   stream server binary, default edinbark-stream-server from PATH

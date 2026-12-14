@@ -11,8 +11,24 @@ watch(serverUrl, (url) => localStorage.setItem(SERVER_KEY, url.trim()))
 
 export const api = computed(() => new Api(serverUrl.value))
 
-/** Custom logo shown at the top of the page, as a data URL. Empty: none. Per browser */
+/** Logo uploaded on this device, as a data URL. Empty: none. Overrides the server's */
 export const logo = ref(localStorage.getItem(LOGO_KEY) ?? '')
+
+/**
+ * Logo for all devices, served next to the web app at `logo` (see deploy/caddyfile.sh).
+ * From the page's own server, not the EDInbark server URL. Empty until it has loaded,
+ * and when there is none.
+ */
+export const serverLogo = ref('')
+{
+  const url = new URL('logo', document.baseURI).href
+  const img = new Image()
+  img.onload = () => (serverLogo.value = url)
+  img.src = url
+}
+
+/** The logo shown at the top of the page: this device's, else the server's */
+export const shownLogo = computed(() => logo.value || serverLogo.value)
 
 /** Stores the logo; false if the browser's storage is full */
 export function saveLogo(dataUrl: string): boolean {

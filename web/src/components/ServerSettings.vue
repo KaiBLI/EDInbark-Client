@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { logo, logoFromFile, saveLogo, serverUrl } from '../state/settings'
+import { logo, logoFromFile, saveLogo, serverLogo, serverUrl } from '../state/settings'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -59,7 +59,7 @@ function save() {
       <div class="field">
         <span class="field-label">Logo</span>
         <div class="logo-preview">
-          <img v-if="draftLogo" :src="draftLogo" alt="Logo preview" />
+          <img v-if="draftLogo || serverLogo" :src="draftLogo || serverLogo" alt="Logo preview" />
           <span v-else class="hint">No logo</span>
         </div>
         <div class="logo-actions">
@@ -84,7 +84,15 @@ function save() {
         />
         <p v-if="logoError" class="hint error">{{ logoError }}</p>
         <p class="hint">
-          Shown at the top of the page. Stored in this browser only: set it on each device.
+          <template v-if="draftLogo">
+            This device's own logo, instead of the server's. Remove it to use the server's.
+          </template>
+          <template v-else-if="serverLogo">The server's logo, shown on all devices.</template>
+          <template v-else>
+            For all devices, put <code>logo.png</code> (or .svg, .webp, .jpg) in
+            <code>/etc/edinbark-client/</code> on the server.
+          </template>
+          An upload here is for this device only.
         </p>
       </div>
 

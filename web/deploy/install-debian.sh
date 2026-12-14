@@ -17,6 +17,8 @@
 #   STREAM_URL      stream server,      default http://127.0.0.1:9002
 #   EXTRA_HOSTS     more names for the certificate, space separated (e.g. "radio.lan")
 #   WEB_ROOT        default /var/www/edinbark-client
+#   LOGO_DIR        logo for all devices: logo.svg/.png/.webp/.jpg/.jpeg in this
+#                   folder, default /etc/edinbark-client
 #   SYSTEM_CADDY    yes (default): serve it with the system Caddy (caddy.service).
 #                   no: only build and copy it, e.g. when edinbark-client.service
 #                   (edinbark-client.sh) runs its own Caddy.

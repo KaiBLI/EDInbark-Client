@@ -3,9 +3,11 @@
 #
 # edinbark_caddyfile <first line> [global option lines]
 # Reads: HTTP_PORT HTTPS_PORT DIRECTORY_URL STREAM_URL WEB_ROOT CA_DIR EXTRA_HOSTS
+#        LOGO_DIR (default /etc/edinbark-client: logo.svg, .png, .webp, .jpg or .jpeg)
 
 edinbark_caddyfile() {
     local header="$1" global_extra="${2:-}"
+    local logo_dir="${LOGO_DIR:-/etc/edinbark-client}"
 
     # HTTPS site addresses: every IPv4 address of this box, its hostname, EXTRA_HOSTS.
     # Phones connecting by IP send no SNI: Caddy then picks the certificate by IP.
@@ -62,6 +64,15 @@ $global_extra
 		root * $CA_DIR
 		rewrite * /root.crt
 		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+
+	# logo for all devices: the first of these files in LOGO_DIR, 404 if none.
+	# Replace it any time, no restart needed; no-cache makes browsers check for changes.
+	handle /logo {
+		root * $logo_dir
+		try_files /logo.svg /logo.png /logo.webp /logo.jpg /logo.jpeg
+		header Cache-Control no-cache
 		file_server
 	}
 
