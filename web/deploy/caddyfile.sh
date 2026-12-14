@@ -19,6 +19,19 @@ edinbark_caddyfile() {
         sites+="${sites:+, }https://$n:$HTTPS_PORT"
     done
 
+    # The directory may be reached through the EDInbark web UI (e.g. https://10.3.70.181),
+    # which forwards /ensembles and uses a self-signed certificate: don't verify it,
+    # and send the upstream's own Host so its dev server accepts the request.
+    local directory_proxy="reverse_proxy $DIRECTORY_URL"
+    if [[ $DIRECTORY_URL == https://* ]]; then
+        directory_proxy+=" {
+			header_up Host {upstream_hostport}
+			transport http {
+				tls_insecure_skip_verify
+			}
+		}"
+    fi
+
     cat <<EOF
 $header
 
@@ -35,7 +48,7 @@ $global_extra
 
 	# EDInbark API, same origin as the app
 	handle /ensembles* {
-		reverse_proxy $DIRECTORY_URL
+		$directory_proxy
 	}
 	handle /api/* {
 		# audio and event streams: pass data on immediately

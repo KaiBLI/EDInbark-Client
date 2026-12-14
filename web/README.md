@@ -61,8 +61,11 @@ sudo systemctl daemon-reload && sudo systemctl enable --now edinbark-client
 journalctl -u edinbark-client -f
 ```
 
-- The unit's `DIRECTORY_URL` points at the ensemble directory on `10.3.70.181:9001`;
-  start it there with `--host 0.0.0.0`. The stream server listens on `127.0.0.1` only.
+- The unit's `DIRECTORY_URL` is the EDInbark web UI, `https://10.3.70.181`, which
+  forwards `/ensembles` to its ensemble directory. Its self-signed certificate is
+  accepted. The stream server listens on `127.0.0.1` only.
+- Leave the server URL in the app's settings empty: `/api` (audio) must go to the stream
+  server on this box, not to the EDInbark server.
 - Set `STREAM_ALLOW` to the EDI hosts the directory lists. Without it, anyone who can
   reach the app can make the stream server connect to any host.
 - It uses the same ports as the system Caddy, and stops `caddy.service` when it starts

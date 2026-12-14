@@ -16,8 +16,9 @@ Conflicts=caddy.service
 Type=simple
 User=@USER@
 ExecStart=@REPO@/web/deploy/edinbark-client.sh
-# ensemble directory on the EDInbark server (start it there with --host 0.0.0.0)
-Environment=DIRECTORY_URL=http://10.3.70.181:9001
+# ensemble directory: through the EDInbark web UI (self-signed HTTPS is accepted),
+# or directly, e.g. http://10.3.70.181:9001 (start it there with --host 0.0.0.0)
+Environment=DIRECTORY_URL=https://10.3.70.181
 # EDI hosts the stream server may use, space separated, e.g. "10.3.75.10 edi-ch.digris.net"
 Environment=STREAM_ALLOW=
 StateDirectory=edinbark-client
