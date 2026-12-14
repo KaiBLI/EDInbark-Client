@@ -43,6 +43,33 @@ web/deploy/install-debian.sh
   on the home screen (PWA) needs HTTPS.
 - It replaces `/etc/caddy/Caddyfile`, keeping a backup.
 
+### With the stream server, as one systemd service
+
+When EDInbark runs on another box but the stream server (audio encoding) should run
+here, [deploy/edinbark-client.sh](deploy/edinbark-client.sh) runs both the stream server
+and the web client (its own Caddy) in the foreground, for
+[deploy/edinbark-client.service](deploy/edinbark-client.service). If either one stops,
+both are stopped and systemd restarts them.
+
+```shell
+# once: EDInbark's `make install` (edinbark-stream-server), and ffmpeg
+SYSTEM_CADDY=no web/deploy/install-debian.sh     # build; again after git pull
+sed -e "s|@USER@|$USER|" -e "s|@REPO@|$PWD|" web/deploy/edinbark-client.service |
+  sudo tee /etc/systemd/system/edinbark-client.service
+sudo systemctl edit edinbark-client               # DIRECTORY_URL, STREAM_ALLOW, ...
+sudo systemctl daemon-reload && sudo systemctl enable --now edinbark-client
+journalctl -u edinbark-client -f
+```
+
+- The unit's `DIRECTORY_URL` points at the ensemble directory on `10.3.70.181:9001`;
+  start it there with `--host 0.0.0.0`. The stream server listens on `127.0.0.1` only.
+- Set `STREAM_ALLOW` to the EDI hosts the directory lists. Without it, anyone who can
+  reach the app can make the stream server connect to any host.
+- It uses the same ports as the system Caddy, and stops `caddy.service` when it starts
+  (`Conflicts=`). Disable that one: `sudo systemctl disable caddy`. Its CA is separate,
+  so phones trust it again from `http://<box>:8080/edinbark-ca.crt`.
+- All settings are listed at the top of the script.
+
 ## Hosting elsewhere
 
 `dist/` is static. Either:
