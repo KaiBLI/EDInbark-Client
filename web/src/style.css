@@ -59,12 +59,29 @@ button:disabled {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 4px;
   padding: calc(8px + env(safe-area-inset-top)) 8px 8px;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* custom logo (settings), centred above the title row */
+.brand {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
+}
+
+.brand img {
+  display: block;
+  max-width: min(80%, 480px);
+  max-height: 56px;
+  object-fit: contain;
 }
 
 .topbar h1 {
@@ -212,6 +229,13 @@ button:disabled {
   align-content: flex-start;
   padding-top: calc(12px + env(safe-area-inset-top));
   overflow-y: auto;
+}
+
+.np-collapse {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-right: 4px;
 }
 
 .np-summary {
@@ -390,6 +414,50 @@ button:disabled {
   justify-content: flex-end;
   align-items: center;
   gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+.logo-preview {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.logo-preview img {
+  max-width: 100%;
+  max-height: 56px;
+  object-fit: contain;
+}
+
+.logo-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hint.error {
+  color: var(--error);
+}
+
+.secondary {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 600;
 }
 
 .primary {
