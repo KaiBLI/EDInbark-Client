@@ -6,7 +6,7 @@ import EnsembleList from './components/EnsembleList.vue'
 import NowPlaying from './components/NowPlaying.vue'
 import ServerSettings from './components/ServerSettings.vue'
 import ServiceList from './components/ServiceList.vue'
-import { api } from './state/settings'
+import { api, logo } from './state/settings'
 import { ensembleLabel } from './state/stations'
 
 const ensembles = ref<DirectoryEnsemble[]>([])
@@ -48,16 +48,21 @@ const title = computed(() => (selected.value ? ensembleLabel(selected.value) : '
 <template>
   <div class="app">
     <header class="topbar">
-      <button v-if="selected" class="icon-btn" aria-label="Back" @click="selected = null">‹</button>
-      <h1>{{ title }}</h1>
-      <button class="icon-btn" aria-label="Reload" :disabled="loading" @click="load">⟳</button>
-      <button class="icon-btn" aria-label="Server settings" @click="showSettings = true">⚙</button>
+      <div v-if="logo" class="brand">
+        <img :src="logo" alt="Logo" />
+      </div>
+      <div class="topbar-row">
+        <button v-if="selected" class="icon-btn" aria-label="Back" @click="selected = null">‹</button>
+        <h1>{{ title }}</h1>
+        <button class="icon-btn" aria-label="Reload" :disabled="loading" @click="load">⟳</button>
+        <button class="icon-btn" aria-label="Settings" @click="showSettings = true">⚙</button>
+      </div>
     </header>
 
     <main class="content">
       <p v-if="error" class="notice error">
         {{ error }}
-        <button class="link" @click="showSettings = true">Server settings</button>
+        <button class="link" @click="showSettings = true">Settings</button>
       </p>
       <p v-else-if="loading && !ensembles.length" class="notice">Loading…</p>
 

@@ -1,8 +1,47 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { next, nowPlaying, player, previous, toggle } from '../state/player'
 
 const expanded = ref(false)
+
+// The full view is a history entry: the phone's back gesture collapses it instead
+// of leaving the page. Only the view changes, playback goes on.
+function expand() {
+  if (expanded.value) return
+  expanded.value = true
+  history.pushState({ nowPlaying: true }, '')
+}
+
+function collapse() {
+  if (!expanded.value) return
+  if (history.state?.nowPlaying) history.back() // popstate collapses
+  else expanded.value = false
+}
+
+function onPopState() {
+  expanded.value = false
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') collapse()
+}
+
+onMounted(() => {
+  window.addEventListener('popstate', onPopState)
+  window.addEventListener('keydown', onKeydown)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPopState)
+  window.removeEventListener('keydown', onKeydown)
+})
+
+// no station any more: nothing to show
+watch(
+  () => player.station,
+  (s) => {
+    if (!s) collapse()
+  },
+)
 
 const info = computed(() => nowPlaying())
 
@@ -19,7 +58,30 @@ const statusText = computed(() => {
 
 <template>
   <section v-if="player.station" class="now-playing" :class="{ expanded }">
-    <button class="np-summary" :aria-expanded="expanded" @click="expanded = !expanded">
+    <button
+      v-if="expanded"
+      class="icon-btn np-collapse"
+      aria-label="Back to the list"
+      title="Back to the list"
+      @click="collapse"
+    >
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path
+          d="M6 9l6 6 6-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+
+    <button
+      class="np-summary"
+      :aria-expanded="expanded"
+      @click="expanded ? collapse() : expand()"
+    >
       <span class="np-art">
         <img v-if="player.slideUrl" :src="player.slideUrl" alt="" />
         <img v-else :src="iconUrl" alt="" />
