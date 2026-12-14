@@ -1,0 +1,31 @@
+# systemd unit for edinbark-client.sh: EDInbark stream server + web client.
+# Install (from the repository root; replaces @USER@ and @REPO@):
+#   sed -e "s|@USER@|$USER|" -e "s|@REPO@|$PWD|" web/deploy/edinbark-client.service |
+#     sudo tee /etc/systemd/system/edinbark-client.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now edinbark-client
+# Change settings with `sudo systemctl edit edinbark-client` ([Service] Environment=...).
+
+[Unit]
+Description=EDInbark web client and stream server
+Wants=network-online.target
+After=network-online.target
+# serves the same ports as the system Caddy set up by install-debian.sh
+Conflicts=caddy.service
+
+[Service]
+Type=simple
+User=@USER@
+ExecStart=@REPO@/web/deploy/edinbark-client.sh
+# ensemble directory on the EDInbark server (start it there with --host 0.0.0.0)
+Environment=DIRECTORY_URL=http://10.3.70.181:9001
+# EDI hosts the stream server may use, space separated, e.g. "10.3.75.10 edi-ch.digris.net"
+Environment=STREAM_ALLOW=
+StateDirectory=edinbark-client
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+# for HTTP_PORT=80 / HTTPS_PORT=443:
+#AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

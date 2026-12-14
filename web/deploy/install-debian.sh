@@ -17,6 +17,9 @@
 #   STREAM_URL      stream server,      default http://127.0.0.1:9002
 #   EXTRA_HOSTS     more names for the certificate, space separated (e.g. "radio.lan")
 #   WEB_ROOT        default /var/www/edinbark-client
+#   SYSTEM_CADDY    yes (default): serve it with the system Caddy (caddy.service).
+#                   no: only build and copy it, e.g. when edinbark-client.service
+#                   (edinbark-client.sh) runs its own Caddy.
 #
 # Replaces /etc/caddy/Caddyfile (a backup is kept): Caddy on this box is used for
 # the web client only.
@@ -29,12 +32,15 @@ DIRECTORY_URL="${DIRECTORY_URL:-http://127.0.0.1:9001}"
 STREAM_URL="${STREAM_URL:-http://127.0.0.1:9002}"
 EXTRA_HOSTS="${EXTRA_HOSTS:-}"
 WEB_ROOT="${WEB_ROOT:-/var/www/edinbark-client}"
+SYSTEM_CADDY="${SYSTEM_CADDY:-yes}"
 
 CADDYFILE=/etc/caddy/Caddyfile
 MARKER="# managed by EDInbark-Client web/deploy/install-debian.sh"
 CA_DIR=/var/lib/caddy/.local/share/caddy/pki/authorities/local
 
 WEB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=caddyfile.sh
+source "$WEB_DIR/deploy/caddyfile.sh"
 
 log() { printf '\n==> %s\n' "$*"; }
 
@@ -46,7 +52,7 @@ fi
 # --- packages ----------------------------------------------------------------
 
 need=()
-command -v caddy >/dev/null || need+=(caddy)
+command -v caddy >/dev/null || need+=(caddy) # also used by edinbark-client.sh
 command -v rsync >/dev/null || need+=(rsync)
 if ! command -v npm >/dev/null && ! command -v bun >/dev/null; then
     need+=(nodejs npm)
@@ -75,19 +81,10 @@ sudo rsync -a --delete dist/ "$WEB_ROOT/"
 
 # --- Caddy ---------------------------------------------------------------------
 
-# HTTPS site addresses: every IPv4 address of this box, its hostname, EXTRA_HOSTS.
-# Phones connecting by IP send no SNI: Caddy then picks the certificate by IP.
-names=(localhost "$(hostname)")
-for ip in $(hostname -I); do
-    [[ $ip == *:* ]] && continue # IPv6
-    names+=("$ip")
-done
-for h in $EXTRA_HOSTS; do names+=("$h"); done
-
-sites=""
-for n in "${names[@]}"; do
-    sites+="${sites:+, }https://$n:$HTTPS_PORT"
-done
+if [[ $SYSTEM_CADDY != yes ]]; then
+    log "Done: built into $WEB_ROOT (SYSTEM_CADDY=$SYSTEM_CADDY, Caddy not touched)"
+    exit 0
+fi
 
 if [[ -f $CADDYFILE ]] && ! grep -qF "$MARKER" "$CADDYFILE"; then
     backup="$CADDYFILE.bak-$(date +%Y%m%d-%H%M%S)"
@@ -97,54 +94,8 @@ fi
 
 log "Writing $CADDYFILE"
 tmp="$(mktemp)"
-cat >"$tmp" <<EOF
-$MARKER
-# Edit the settings and re-run the script instead of editing this file.
-
-{
-	http_port $HTTP_PORT
-	https_port $HTTPS_PORT
-	# HTTP stays usable: phones that don't trust the local CA yet
-	auto_https disable_redirects
-}
-
-(edinbark) {
-	encode gzip
-
-	# EDInbark API, same origin as the app
-	handle /ensembles* {
-		reverse_proxy $DIRECTORY_URL
-	}
-	handle /api/* {
-		# audio and event streams: pass data on immediately
-		reverse_proxy $STREAM_URL {
-			flush_interval -1
-		}
-	}
-
-	# Caddy's local root CA, for phones to install
-	handle /edinbark-ca.crt {
-		root * $CA_DIR
-		rewrite * /root.crt
-		header Content-Type application/x-x509-ca-cert
-		file_server
-	}
-
-	handle {
-		root * $WEB_ROOT
-		file_server
-	}
-}
-
-http://:$HTTP_PORT {
-	import edinbark
-}
-
-$sites {
-	tls internal
-	import edinbark
-}
-EOF
+edinbark_caddyfile "$MARKER
+# Edit the settings and re-run the script instead of editing this file." >"$tmp"
 
 caddy adapt --config "$tmp" --adapter caddyfile >/dev/null
 sudo install -m 644 "$tmp" "$CADDYFILE"
